@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="POS App Login">
+    <meta name="theme-color" content="#1E3A8A">
+    <title>Login - POS App</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="stylesheet" href="css/theme.css?v=2.0">
+    <link rel="stylesheet" href="css/styles.css?v=2.0">
+    <style>
+        .login-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary) 0%, #0F2A5E 100%);
+            padding: 1rem;
+        }
+        .login-card {
+            background: var(--surface);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 400px;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .login-header h1 {
+            font-size: 2rem;
+            color: var(--primary);
+            margin: 0 0 0.5rem 0;
+        }
+        .login-header p {
+            color: var(--text-secondary);
+            margin: 0;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+        .login-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 1rem;
+        }
+        .login-btn:hover {
+            background: #059669;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .demo-credentials {
+            background: var(--background);
+            border-left: 3px solid var(--accent);
+            padding: 1rem;
+            margin-top: 1.5rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+        .demo-credentials p {
+            margin: 0.25rem 0;
+            color: var(--text-secondary);
+        }
+        .demo-credentials strong {
+            color: var(--text-primary);
+        }
+        .error-message {
+            color: var(--error);
+            font-size: 0.875rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+        .error-message.show {
+            display: block;
+        }
+        .install-button {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            transition: all 0.2s ease;
+            z-index: 1000;
+            display: none;
+        }
+        .install-button:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+        .install-button.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        @media (max-width: 480px) {
+            .install-button {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.75rem;
+                top: 0.5rem;
+                right: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button id="installButton" class="install-button">📥 Install App</button>
+    <button id="manualInstallBtnLogin" class="install-button manual-install" style="display:none;">⬇️ Add to Home</button>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>POS App</h1>
+                <p>Professional Offline System</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+
+                <div id="errorMessage" class="error-message"></div>
+
+                <button type="submit" class="login-btn" id="loginBtn">Login</button>
+            </form>
+
+            <div class="demo-credentials">
+                <p><strong>Demo Credentials:</strong></p>
+                <p>Username: <strong>admin</strong></p>
+                <p>Password: <strong>admin123</strong></p>
+                <p style="color: var(--accent); margin-top: 0.5rem;">Or: cashier / cashier123</p>
+            </div>
+
+            <div id="initStatus" style="font-size: 0.75rem; color: #666; margin-top: 1rem; padding: 0.5rem; background: #f0f0f0; border-radius: 4px; display: none;">
+                <p>🔧 Initializing... <span id="statusText"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/db.js"></script>
+    <script src="js/ui.js"></script>
+    <!-- Scripts -->
+    <script src="js/db.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+
+    <script>
+        // PWA Install Prompt Handler with Debugging
+        let deferredPrompt = null;
+        const installButton = document.getElementById('installButton');
+        const manualInstallBtnLogin = document.getElementById('manualInstallBtnLogin');
+
+        console.log('🔍 PWA Install Debug (Login):');
+        console.log('- Install button element:', installButton ? '✓ Found' : '✗ Missing');
+        console.log('- User agent:', navigator.userAgent);
+        console.log('- ServiceWorker support:', 'serviceWorker' in navigator ? '✓' : '✗');
+
+        // Check HTTPS or localhost
+        const isSecure = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+        console.log('- HTTPS/Localhost:', isSecure ? '✓ Yes' : '✗ No - Install won\'t show on HTTP');
+        console.log('- Current URL:', window.location.href);
+
+        // Check manifest
+        fetch('manifest.json')
+            .then(r => r.json())
+            .then(manifest => {
+                console.log('- Manifest:', '✓ Valid');
+            })
+            .catch(e => console.log('- Manifest:', '✗ Invalid', e.message));
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            console.log('✓✓✓ beforeinstallprompt event fired!');
+            e.preventDefault();
+            deferredPrompt = e;
+            if (installButton) {
+                installButton.classList.add('show');
+                console.log('✓ Install button shown');
+            }
+        });
+
+        if (installButton) {
+            installButton.addEventListener('click', async () => {
+                console.log('📲 Install button clicked');
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    console.log(`User response: ${outcome}`);
+                    deferredPrompt = null;
+                    installButton.classList.remove('show');
+                } else {
+                    console.log('⚠️ deferredPrompt not available - showing manual install option');
+                    if (manualInstallBtnLogin) manualInstallBtnLogin.style.display = 'block';
+                }
+            });
+        }
+
+        // Manual Install Instructions (fallback for HTTP)
+        if (manualInstallBtnLogin) {
+            manualInstallBtnLogin.addEventListener('click', () => {
+                const message = `📱 Manual Installation Instructions:\n\n` +
+                    `1. Tap the THREE DOTS menu (⋮) in Chrome\n` +
+                    `2. Tap "Add to Home screen"\n` +
+                    `3. Name your app and tap "Add"\n\n` +
+                    `The app icon will appear on your home screen!`;
+                alert(message);
+            });
+            
+            // Show manual button if not on HTTPS and 5 seconds have passed
+            if (!isSecure) {
+                setTimeout(() => {
+                    if (!deferredPrompt) {
+                        manualInstallBtnLogin.style.display = 'block';
+                        console.log('⚠️ HTTP detected: Showing manual install button as fallback');
+                    }
+                }, 5000);
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            console.log('👍 PWA was installed');
+            deferredPrompt = null;
+            if (installButton) installButton.classList.remove('show');
+            if (manualInstallBtnLogin) manualInstallBtnLogin.style.display = 'none';
+        });
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' })
+                .then(reg => {
+                    console.log('✓ Service Worker registered');
+                    setInterval(() => reg.update(), 60000);
+                })
+                .catch(err => console.log('✗ Service Worker registration failed:', err.message));
+        }
+
+        // Initialize database on page load
+        let dbReady = false;
+        let initError = null;
+
+        function showStatus(message) {
+            const status = document.getElementById('initStatus');
+            const text = document.getElementById('statusText');
+            if (status && text) {
+                status.style.display = 'block';
+                text.textContent = message;
+            }
+            console.log(message);
+        }
+
+        async function initializeLoginPage() {
+            try {
+                showStatus('Starting database initialization...');
+                console.log('🔧 Initializing login database...');
+                
+                // Initialize database
+                showStatus('Opening database...');
+                await Database.init();
+                console.log('✓ Database initialized');
+                
+                // Seed initial data
+                showStatus('Seeding initial data...');
+                await Database.seedInitialData();
+                console.log('✓ Initial data seeded');
+                
+                // Verify users exist
+                showStatus('Verifying users...');
+                const users = await Database.getAll('users');
+                console.log('✓ Users in database:', users.length, users);
+                
+                if (users.length === 0) {
+                    showStatus('⚠️ No users found! Check console.');
+                    console.warn('⚠️ No users found after seeding!');
+                    initError = 'No users in database. Seeding may have failed.';
+                } else {
+                    dbReady = true;
+                    showStatus('✓ Ready to login');
+                    console.log('✓ Database ready for login');
+                    // Hide status after 2 seconds
+                    setTimeout(() => {
+                        const status = document.getElementById('initStatus');
+                        if (status) status.style.display = 'none';
+                    }, 2000);
+                }
+
+                // Check if already logged in
+                const isLoggedIn = await AuthSystem.isLoggedIn();
+                if (isLoggedIn) {
+                    window.location.href = 'index.html';
+                }
+            } catch (error) {
+                console.error('❌ Database initialization error:', error);
+                initError = error.message;
+                showStatus('❌ Init error: ' + error.message);
+            }
+        }
+
+        // Start initialization immediately
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializeLoginPage);
+        } else {
+            initializeLoginPage();
+        }
+
+        // Handle form submission
+        function handleLoginSubmit(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const errorMsg = document.getElementById('errorMessage');
+            const loginBtn = document.getElementById('loginBtn');
+
+            if (!username || !password) {
+                errorMsg.textContent = 'Please enter username and password';
+                errorMsg.classList.add('show');
+                return;
+            }
+
+            if (!dbReady) {
+                errorMsg.textContent = initError ? 
+                    'Database error: ' + initError : 
+                    'Database is still initializing. Please wait...';
+                errorMsg.classList.add('show');
+                console.warn('⚠️ Login attempted before database ready');
+                return;
+            }
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = 'Logging in...';
+            errorMsg.textContent = '';
+            errorMsg.classList.remove('show');
+
+            AuthSystem.login(username, password)
+                .then(result => {
+                    console.log('Login result:', result);
+                    if (result.success) {
+                        console.log('✓ Login successful for user:', username);
+                        window.location.href = 'index.html';
+                    } else {
+                        errorMsg.textContent = result.message || 'Login failed. Please try again.';
+                        errorMsg.classList.add('show');
+                        console.warn('❌ Login failed:', result.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('❌ Login error:', error);
+                    errorMsg.textContent = 'An error occurred. Please try again.';
+                    errorMsg.classList.add('show');
+                })
+                .finally(() => {
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = 'Login';
+                });
+        }
+
+        // Attach event listener - ensure it's attached after form element exists
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => {
+                const loginForm = document.getElementById('loginForm');
+                if (loginForm) {
+                    loginForm.addEventListener('submit', handleLoginSubmit);
+                }
+            });
+        } else {
+            const loginForm = document.getElementById('loginForm');
+            if (loginForm) {
+                loginForm.addEventListener('submit', handleLoginSubmit);
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Professional Offline POS Web App">
+    <meta name="theme-color" content="#1E3A8A">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>POS App</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="stylesheet" href="css/theme.css?v=6.0">
+    <link rel="stylesheet" href="css/styles.css?v=13.0">
+</head>
+<body>
+    <div id="app-container" class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="business-logo-container">
+                    <img id="sidebarLogo" src="" alt="Business Logo" class="business-logo" style="display: none;">
+                    <span id="logoPlaceholder" class="logo-placeholder">🏢</span>
+                </div>
+                <h2 id="businessName">POS App</h2>
+                <button id="sidebarToggle" class="sidebar-toggle">✕</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-link active" data-page="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">Dashboard</span>
+                </a>
+                <a href="#" class="nav-link" data-page="sales">
+                    <span class="nav-icon">🛒</span>
+                    <span class="nav-label">Sales</span>
+                </a>
+                <a href="#" class="nav-link" data-page="products">
+                    <span class="nav-icon">📦</span>
+                    <span class="nav-label">Products</span>
+                </a>
+                <a href="#" class="nav-link" data-page="expenses">
+                    <span class="nav-icon">💰</span>
+                    <span class="nav-label">Expenses</span>
+                </a>
+                <a href="#" class="nav-link" data-page="reports">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-label">Reports</span>
+                </a>
+                <a href="#" class="nav-link" data-page="sales-history">
+                    <span class="nav-icon">📜</span>
+                    <span class="nav-label">Sales History</span>
+                </a>
+                <a href="#" class="nav-link" data-page="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-label">Settings</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info" id="userInfo">
+                    <div class="user-avatar">👤</div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">User</div>
+                        <div class="user-email" id="userEmail">user@example.com</div>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="btn-logout">🚪 Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="top-bar">
+                <div class="top-bar-left">
+                    <button id="mobileMenuBtn" class="mobile-menu-btn">☰</button>
+                    <h1 id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="top-bar-right">
+                    <button id="installButtonMain" class="install-button-main">📥 Install App</button>
+                    <button id="manualInstallBtn" class="install-button-main manual-install" style="display:none; margin-left: 0.5rem;">⬇️ Add to Home</button>
+                    <span id="dateTime" class="date-time"></span>
+                </div>
+            </div>
+
+            <div class="page-container">
+                <!-- Dashboard Page -->
+                <section id="dashboard-page" class="page active">
+                    <div class="dashboard-grid">
+                        <div class="stat-card">
+                            <div class="stat-header">Today's Sales</div>
+                            <div class="stat-value" id="todaySales">₹0</div>
+                            <div class="stat-detail">Updated now</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">Today's Expenses</div>
+                            <div class="stat-value" id="todayExpenses">₹0</div>
+                            <div class="stat-detail">Updated now</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">Today's Profit</div>
+                            <div class="stat-value" id="todayProfit" style="color: var(--accent);">₹0</div>
+                            <div class="stat-detail">Sales - Expenses</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-header">Low Stock Items</div>
+                            <div class="stat-value" id="lowStockCount">0</div>
+                            <div class="stat-detail">Items below threshold</div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3>This Month</h3>
+                            <div id="monthlyChart"></div>
+                        </div>
+                        <div class="chart-card">
+                            <h3>Top Products</h3>
+                            <div id="topProducts"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sales Page -->
+                <section id="sales-page" class="page">
+                    <div class="sales-layout">
+                        <div class="sales-left">
+                            <div class="search-filters">
+                                <div class="search-box">
+                                    <input type="text" id="productSearch" placeholder="Search products or scan barcode...">
+                                </div>
+                                <div class="filter-box">
+                                    <select id="productCategoryFilter" class="category-filter">
+                                        <option value="">All Categories</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div id="productsList" class="products-list"></div>
+                        </div>
+                        <div class="sales-right">
+                            <div class="cart-header">
+                                <h3>Cart</h3>
+                                <button id="clearCartBtn" class="btn-small">Clear</button>
+                            </div>
+                            <div id="cartItems" class="cart-items"></div>
+                            <div class="cart-summary">
+                                <div class="summary-row">
+                                    <span>Subtotal</span>
+                                    <span id="cartSubtotal">₹0</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Discount</span>
+                                    <div class="discount-input-wrapper">
+                                        <input type="number" id="discountInput" placeholder="0" min="0" step="0.01">
+                                        <span id="discountDisplay">₹0</span>
+                                    </div>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>Total</span>
+                                    <span id="cartTotal">₹0</span>
+                                </div>
+                            </div>
+                            <div class="payment-methods">
+                                <label>Payment Method:</label>
+                                <div class="method-buttons">
+                                    <button class="method-btn active" data-method="cash">Cash</button>
+                                    <button class="method-btn" data-method="transfer">Transfer</button>
+                                    <button class="method-btn" data-method="pos">POS</button>
+                                </div>
+                            </div>
+                            <div class="cart-action">
+                                <button id="completeOrderBtn" class="btn-primary btn-full">Complete Order</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Products Page -->
+                <section id="products-page" class="page">
+                    <div class="section-header">
+                        <h2>Products</h2>
+                        <button id="addProductBtn" class="btn-primary">+ Add Product</button>
+                    </div>
+                    <div class="search-box" style="margin-bottom: 1.5rem;">
+                        <input type="text" id="productsSearch" placeholder="Search products by name, SKU, or category...">
+                    </div>
+                    <div id="productsList" class="table-responsive">
+                        <table class="products-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>SKU</th>
+                                    <th>Category</th>
+                                    <th>Cost</th>
+                                    <th>Selling</th>
+                                    <th>Stock</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Expenses Page -->
+                <section id="expenses-page" class="page">
+                    <div class="section-header">
+                        <h2>Expenses</h2>
+                        <button id="addExpenseBtn" class="btn-primary">+ Add Expense</button>
+                    </div>
+                    <div class="search-filters" style="margin-bottom: 1.5rem;">
+                        <div class="search-box">
+                            <input type="text" id="expensesSearch" placeholder="Search expenses by title or note...">
+                        </div>
+                        <div class="filter-box">
+                            <select id="expenseCategoryFilter" class="category-filter">
+                                <option value="">All Categories</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="expensesList" class="expenses-list"></div>
+                </section>
+
+                <!-- Reports Page -->
+                <section id="reports-page" class="page">
+                    <div class="reports-container">
+                        <div class="report-filters">
+                            <input type="date" id="reportFromDate">
+                            <input type="date" id="reportToDate">
+                            <button id="generateReportBtn" class="btn-primary">Generate Report</button>
+                        </div>
+                        <div id="reportsContent" class="reports-content"></div>
+                    </div>
+                </section>
+
+                <!-- Sales History Page -->
+                <section id="sales-history-page" class="page">
+                    <div class="section-header">
+                        <h1>Sales History</h1>
+                        <div class="section-actions">
+                            <div class="date-input-group">
+                                <label for="salesHistoryFromDate">From:</label>
+                                <input type="date" id="salesHistoryFromDate">
+                            </div>
+                            <div class="date-input-group">
+                                <label for="salesHistoryToDate">To:</label>
+                                <input type="date" id="salesHistoryToDate">
+                            </div>
+                            <button id="filterSalesHistoryBtn" class="btn-primary">Filter</button>
+                            <button id="exportSalesHistoryBtn" class="btn-secondary">💾 Export</button>
+                        </div>
+                    </div>
+                    <div id="salesHistoryContainer" class="sales-history-container"></div>
+                </section>
+
+                <!-- Settings Page -->
+                <section id="settings-page" class="page">
+                    <div class="settings-container">
+                        <!-- Business Settings -->
+                        <div class="settings-section">
+                            <h2>Business Settings</h2>
+                            <div class="settings-form">
+                                <div class="form-group">
+                                    <label for="settingsBusinessName">Business Name</label>
+                                    <input type="text" id="settingsBusinessName" placeholder="Enter your business name">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="settingsBusinessPhone">Business Phone</label>
+                                    <input type="tel" id="settingsBusinessPhone" placeholder="Enter your business phone number">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="settingsBusinessAddress">Business Address</label>
+                                    <textarea id="settingsBusinessAddress" placeholder="Enter your business address" rows="3"></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="businessLogo">Business Logo</label>
+                                    <div class="logo-upload-area">
+                                        <img id="logoPreview" src="" alt="Logo Preview" class="logo-preview" style="display: none;">
+                                        <div id="logoUploadPlaceholder" class="logo-upload-placeholder">📤 Click to upload logo</div>
+                                        <input type="file" id="businessLogo" accept="image/*" style="display: none;">
+                                    </div>
+                                    <p class="form-hint">Recommended size: 200x200px. Formats: JPG, PNG, GIF</p>
+                                </div>
+
+                                <button id="saveBusinessSettingsBtn" class="btn-primary btn-save-settings"><span class="btn-icon">💾</span>Save Business Settings</button>
+                            </div>
+                        </div>
+
+                        <!-- Account Settings -->
+                        <div class="settings-section">
+                            <h2>Account Settings</h2>
+                            <div class="settings-form">
+                                <div class="form-group">
+                                    <label for="currentUsername">Current Username</label>
+                                    <input type="text" id="currentUsername" readonly>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="newUsername">New Username</label>
+                                    <input type="text" id="newUsername" placeholder="Enter new username (min 3 characters)">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="passwordForUsername">Password (required to change username)</label>
+                                    <input type="password" id="passwordForUsername" placeholder="Enter your password">
+                                </div>
+
+                                <button id="changeUsernameBtn" class="btn-primary">Change Username</button>
+                            </div>
+                        </div>
+
+                        <!-- Change Password -->
+                        <div class="settings-section">
+                            <h2>Change Password</h2>
+                            <div class="settings-form">
+                                <div class="form-group">
+                                    <label for="oldPassword">Old Password</label>
+                                    <input type="password" id="oldPassword" placeholder="Enter your current password">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="newPassword">New Password</label>
+                                    <input type="password" id="newPassword" placeholder="Enter new password (min 6 characters)">
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="confirmPassword">Confirm Password</label>
+                                    <input type="password" id="confirmPassword" placeholder="Confirm new password">
+                                </div>
+
+                                <button id="changePasswordBtn" class="btn-primary">Change Password</button>
+                            </div>
+                        </div>
+
+                        <!-- Currency Settings -->
+                        <div class="settings-section">
+                            <h2>Currency Settings</h2>
+                            <div class="settings-form">
+                                <div class="form-group">
+                                    <label for="currencySelect">Select Currency</label>
+                                    <select id="currencySelect" class="form-select">
+                                        <option value="">Loading currencies...</option>
+                                    </select>
+                                    <p class="form-hint">Currency symbol will be applied throughout the application</p>
+                                </div>
+                                <div class="currency-preview">
+                                    <span>Preview:</span>
+                                    <span id="currencyPreview" style="font-size: 1.25rem; margin-left: 0.5rem;">₹</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Export Data -->
+                        <div class="settings-section">
+                            <h2>Export Data</h2>
+                            <p class="form-hint">Export your data in CSV or JSON format for backup or external analysis.</p>
+                            <div class="settings-form">
+                                <div class="button-grid">
+                                    <button id="exportProductsBtn" class="btn-secondary">📦 Export Products</button>
+                                    <button id="exportExpensesBtn" class="btn-secondary">💰 Export Expenses</button>
+                                    <button id="exportSalesBtn" class="btn-secondary">🛒 Export Sales</button>
+                                    <button id="exportReportsBtn" class="btn-secondary">📊 Export Reports</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Import Data -->
+                        <div class="settings-section">
+                            <h2>Import Data</h2>
+                            <p class="form-hint">Import previously exported data. Supports CSV and JSON files.</p>
+                            <div class="settings-form">
+                                <div class="button-grid">
+                                    <button id="importProductsBtn" class="btn-secondary">📦 Import Products</button>
+                                    <button id="importExpensesBtn" class="btn-secondary">💰 Import Expenses</button>
+                                    <button id="importSalesBtn" class="btn-secondary">🛒 Import Sales</button>
+                                </div>
+                                <input type="file" id="importProductsFile" accept=".csv,.json" style="display: none;">
+                                <input type="file" id="importExpensesFile" accept=".csv,.json" style="display: none;">
+                                <input type="file" id="importSalesFile" accept=".csv,.json" style="display: none;">
+                                <button id="howToImportBtn" class="btn-secondary">📖 Download Import Guide</button>
+                            </div>
+                        </div>
+
+                        <!-- Backup & Restore -->
+                        <div class="settings-section">
+                            <h2>Backup & Restore</h2>
+                            <div class="backup-info">
+                                <p>⚠️ <strong>Important:</strong> Regularly backup your data to prevent data loss.</p>
+                                <p>Your backup includes: Products, Sales, Expenses, and Settings.</p>
+                            </div>
+                            <div class="settings-form">
+                                <div class="backup-buttons">
+                                    <button id="downloadBackupBtn" class="btn-secondary">📥 Download Backup</button>
+                                    <button id="uploadBackupBtn" class="btn-secondary">📤 Upload Backup</button>
+                                    <input type="file" id="backupFileInput" accept=".json" style="display: none;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Danger Zone -->
+                        <div class="settings-section danger-zone">
+                            <h2>Danger Zone</h2>
+                            <div class="settings-form">
+                                <button id="clearDataBtn" class="btn-danger">🗑️ Clear All Data</button>
+                                <p style="color: var(--error); font-size: 0.875rem; margin-top: 0.5rem;">
+                                    ⚠️ This will permanently delete all data. This action cannot be undone.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/db.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/products.js"></script>
+    <script src="js/sales.js"></script>
+    <script src="js/expenses.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="components/modal.js"></script>
+    <script src="components/sidebar.js"></script>
+    <script src="components/receipt.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        // PWA Install Prompt Handler with Debugging
+        let deferredPrompt = null;
+        const installButtonMain = document.getElementById('installButtonMain');
+        const manualInstallBtn = document.getElementById('manualInstallBtn');
+
+        console.log('🔍 PWA Install Debug (Dashboard):');
+        console.log('- Install button element:', installButtonMain ? '✓ Found' : '✗ Missing');
+        console.log('- User agent:', navigator.userAgent);
+        console.log('- ServiceWorker support:', 'serviceWorker' in navigator ? '✓' : '✗');
+
+        // Check HTTPS or localhost
+        const isSecure = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+        console.log('- HTTPS/Localhost:', isSecure ? '✓ Yes' : '✗ No - Install won\'t show on HTTP');
+        console.log('- Current URL:', window.location.href);
+
+        // Check manifest
+        fetch('manifest.json')
+            .then(r => r.json())
+            .then(manifest => {
+                console.log('- Manifest:', '✓ Valid');
+            })
+            .catch(e => console.log('- Manifest:', '✗ Invalid', e.message));
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            console.log('✓✓✓ beforeinstallprompt event fired!');
+            e.preventDefault();
+            deferredPrompt = e;
+            if (installButtonMain) {
+                installButtonMain.classList.add('show');
+                console.log('✓ Install button shown');
+            }
+        });
+
+        if (installButtonMain) {
+            installButtonMain.addEventListener('click', async () => {
+                console.log('📲 Install button clicked');
+                if (deferredPrompt) {
+                    deferredPrompt.prompt();
+                    const { outcome } = await deferredPrompt.userChoice;
+                    console.log(`User response: ${outcome}`);
+                    deferredPrompt = null;
+                    installButtonMain.classList.remove('show');
+                } else {
+                    console.log('⚠️ deferredPrompt not available - showing manual install option');
+                    if (manualInstallBtn) manualInstallBtn.style.display = 'block';
+                }
+            });
+        }
+
+        // Manual Install Instructions (fallback for HTTP)
+        if (manualInstallBtn) {
+            manualInstallBtn.addEventListener('click', () => {
+                const message = `📱 Manual Installation Instructions:\n\n` +
+                    `1. Tap the THREE DOTS menu (⋮) in Chrome\n` +
+                    `2. Tap "Add to Home screen"\n` +
+                    `3. Name your app and tap "Add"\n\n` +
+                    `The app icon will appear on your home screen!`;
+                alert(message);
+            });
+            
+            // Show manual button if not on HTTPS and 5 seconds have passed
+            if (!isSecure) {
+                setTimeout(() => {
+                    if (!deferredPrompt) {
+                        manualInstallBtn.style.display = 'block';
+                        console.log('⚠️ HTTP detected: Showing manual install button as fallback');
+                    }
+                }, 5000);
+            }
+        }
+
+        window.addEventListener('appinstalled', () => {
+            console.log('👍 PWA was installed');
+            deferredPrompt = null;
+            if (installButtonMain) installButtonMain.classList.remove('show');
+            if (manualInstallBtn) manualInstallBtn.style.display = 'none';
+        });
+
+        // Clear old caches and register Service Worker
+        if ('serviceWorker' in navigator) {
+            // Clear old cached versions first
+            caches.keys().then(cacheNames => {
+                cacheNames.forEach(cacheName => {
+                    if (cacheName !== 'pos-app-v4') {
+                        console.log('🧹 Clearing old cache:', cacheName);
+                        caches.delete(cacheName);
+                    }
+                });
+            });
+
+            // Register/update Service Worker
+            navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' })
+                .then(reg => {
+                    console.log('✓ Service Worker registered');
+                    // Check for updates periodically
+                    setInterval(() => reg.update(), 60000);
+                })
+                .catch(err => console.log('✗ Service Worker registration failed:', err.message));
+        }
+        
+        // Navigation test helper
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📍 Testing Navigation System');
+            console.log('Available commands in console:');
+            console.log('  goToPage("dashboard")   - Go to Dashboard');
+            console.log('  goToPage("sales")       - Go to Sales');
+            console.log('  goToPage("products")    - Go to Products');
+            console.log('  goToPage("expenses")    - Go to Expenses');
+            console.log('  goToPage("reports")     - Go to Reports');
+            console.log('  goToPage("sales-history") - Go to Sales History');
+            console.log('  goToPage("settings")    - Go to Settings');
+        });
+    </script>
+</body>
+</html>

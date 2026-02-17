@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navigation Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #f0f0f0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 20px;
+        }
+        
+        .sidebar {
+            width: 200px;
+            background: #1e3a8a;
+            color: white;
+            padding: 0;
+            border-radius: 5px;
+        }
+        
+        .nav-link {
+            display: block;
+            padding: 12px 20px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .nav-link.active {
+            background: rgba(100,150,255,0.3);
+            border-left-color: #64d5ff;
+        }
+        
+        .content {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+        }
+        
+        .page {
+            display: none;
+            padding: 20px;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .console-log {
+            background: #222;
+            color: #0f0;
+            padding: 15px;
+            border-radius: 5px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        
+        .log-entry {
+            margin: 2px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 Navigation System Test</h1>
+    
+    <div class="container">
+        <div class="sidebar" id="testSidebar">
+            <a href="#" class="nav-link active" data-page="dashboard">Dashboard</a>
+            <a href="#" class="nav-link" data-page="sales">Sales</a>
+            <a href="#" class="nav-link" data-page="products">Products</a>
+            <a href="#" class="nav-link" data-page="settings">Settings</a>
+        </div>
+        
+        <div class="content">
+            <h2 id="pageTitle">Dashboard</h2>
+            
+            <section id="dashboard-page" class="page active">
+                <h3>📊 Dashboard Page</h3>
+                <p>This is the dashboard page.</p>
+            </section>
+            <section id="sales-page" class="page">
+                <h3>🛒 Sales Page</h3>
+                <p>This is the sales page.</p>
+            </section>
+            <section id="products-page" class="page">
+                <h3>📦 Products Page</h3>
+                <p>This is the products page.</p>
+            </section>
+            <section id="settings-page" class="page">
+                <h3>⚙️ Settings Page</h3>
+                <p>This is the settings page.</p>
+            </section>
+            
+            <hr>
+            
+            <h3>Console Output:</h3>
+            <div class="console-log" id="consoleLog"></div>
+        </div>
+    </div>
+    
+    <script>
+        // Simple test implementation
+        const logDiv = document.getElementById('consoleLog');
+        const originalLog = console.log;
+        const originalError = console.error;
+        const originalWarn = console.warn;
+        
+        function addLogEntry(msg, style = 'color: #0f0;') {
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.textContent = msg;
+            div.style.cssText = style;
+            logDiv.appendChild(div);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalLog(...args);
+            addLogEntry(args.join(' '));
+        };
+        
+        console.error = function(...args) {
+            originalError(...args);
+            addLogEntry(args.join(' '), 'color: #f00;');
+        };
+        
+        console.warn = function(...args) {
+            originalWarn(...args);
+            addLogEntry(args.join(' '), 'color: #ff0;');
+        };
+        
+        // Navigation logic
+        function navigateToPage(pageId) {
+            console.log(`\n🚀 Navigating to: ${pageId}`);
+            
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show target page
+            const targetPage = document.getElementById(`${pageId}-page`);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                console.log(`✅ Showing page: ${pageId}-page`);
+            } else {
+                console.error(`❌ Page not found: ${pageId}-page`);
+                return;
+            }
+            
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.toggle('active', link.getAttribute('data-page') === pageId);
+            });
+            
+            // Update title
+            const pageTitle = {
+                'dashboard': 'Dashboard',
+                'sales': 'Sales',
+                'products': 'Products',
+                'settings': 'Settings'
+            };
+            document.getElementById('pageTitle').textContent = pageTitle[pageId];
+            
+            console.log(`✓ Navigation complete`);
+        }
+        
+        // Setup navigation
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔧 Setting up navigation...');
+            
+            const navLinks = document.querySelectorAll('.nav-link');
+            console.log(`Found ${navLinks.length} nav links`);
+            
+            navLinks.forEach((link) => {
+                const pageId = link.getAttribute('data-page');
+                console.log(`  • ${pageId}`);
+                
+                link.addEventListener('click', function(event) {
+                    console.log(`\n🖱️ CLICK on: ${pageId}`);
+                    event.preventDefault();
+                    event.stopPropagation();
+                    navigateToPage(pageId);
+                    return false;
+                });
+            });
+            
+            console.log(`✓ Navigation setup complete\n`);
+        });
+    </script>
+</body>
+</html>
