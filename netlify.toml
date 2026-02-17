@@ -1,0 +1,16 @@
+[build]
+  publish = "webb/pos-app"
+
+# Service worker must be served with correct scope
+[[headers]]
+  for = "/service-worker.js"
+  [headers.values]
+    Service-Worker-Allowed = "/"
+    Cache-Control = "no-cache"
+
+# Manifest should be served as JSON
+[[headers]]
+  for = "/manifest.json"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "no-cache"

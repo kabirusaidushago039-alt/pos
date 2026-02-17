@@ -6,9 +6,13 @@
     <meta name="description" content="POS App Login">
     <meta name="theme-color" content="#1E3A8A">
     <title>Login - POS App</title>
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
-    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+    <link rel="apple-touch-icon" href="/assets/icon-192.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="POS App">
+    <meta name="mobile-web-app-capable" content="yes">
     <link rel="stylesheet" href="css/theme.css?v=2.0">
     <link rel="stylesheet" href="css/styles.css?v=2.0">
     <style>
@@ -201,9 +205,6 @@
     <!-- Scripts -->
     <script src="js/db.js"></script>
     <script src="js/ui.js"></script>
-    <!-- Scripts -->
-    <script src="js/db.js"></script>
-    <script src="js/ui.js"></script>
     <script src="js/auth.js"></script>
 
     <script>
@@ -287,7 +288,7 @@
 
         // Service Worker Registration
         if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' })
+            navigator.serviceWorker.register('/service-worker.js', { updateViaCache: 'none' })
                 .then(reg => {
                     console.log('✓ Service Worker registered');
                     setInterval(() => reg.update(), 60000);
