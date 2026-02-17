@@ -3,11 +3,12 @@
  * Handles caching strategy and offline functionality
  */
 
-const CACHE_VERSION = 'pos-app-v4';
+const CACHE_VERSION = 'pos-app-v5';
 const CACHE_ASSETS = [
     '/',
     '/index.html',
     '/login.html',
+    '/offline.html',
     '/manifest.json',
     '/css/theme.css',
     '/css/styles.css',
@@ -22,7 +23,9 @@ const CACHE_ASSETS = [
     '/js/app.js',
     '/components/modal.js',
     '/components/sidebar.js',
-    '/components/receipt.js'
+    '/components/receipt.js',
+    '/assets/icon-192.png',
+    '/assets/icon-512.png'
 ];
 
 /**
@@ -32,10 +35,7 @@ self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_VERSION).then((cache) => {
             console.log('Service Worker: Caching app shell');
-            return cache.addAll(CACHE_ASSETS).catch((error) => {
-                console.log('Some assets failed to cache:', error);
-                // Continue anyway - not all assets are critical
-            });
+            return cache.addAll(CACHE_ASSETS);
         })
     );
     self.skipWaiting();
@@ -71,36 +71,15 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // For navigation requests (HTML files) - NETWORK FIRST
-    if (request.mode === 'navigate') {
-        event.respondWith(
-            fetch(request)
-                .then((response) => {
-                    // Cache successful responses
-                    if (response.status === 200) {
-                        caches.open(CACHE_VERSION).then((cache) => {
-                            cache.put(request, response.clone());
-                        });
-                    }
-                    return response;
-                })
-                .catch(() => {
-                    // Fallback to cache if offline
-                    return caches.match(request)
-                        .then((response) => response || caches.match('/offline.html'));
-                })
-        );
-        return;
-    }
-
-    // For HTML files (index.html, etc.) - NETWORK FIRST
-    if (request.url.endsWith('.html')) {
+    // Skip cross-origin requests (like CDN scripts) - try network, then cache
+    if (!request.url.startsWith(self.location.origin)) {
         event.respondWith(
             fetch(request)
                 .then((response) => {
                     if (response.status === 200) {
+                        const responseClone = response.clone();
                         caches.open(CACHE_VERSION).then((cache) => {
-                            cache.put(request, response.clone());
+                            cache.put(request, responseClone);
                         });
                     }
                     return response;
@@ -110,17 +89,49 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Cache first strategy for static assets
+    // For navigation requests (HTML files) - NETWORK FIRST
+    if (request.mode === 'navigate') {
+        event.respondWith(
+            fetch(request)
+                .then((response) => {
+                    if (response.status === 200) {
+                        const responseClone = response.clone();
+                        caches.open(CACHE_VERSION).then((cache) => {
+                            cache.put(request, responseClone);
+                        });
+                    }
+                    return response;
+                })
+                .catch(() => {
+                    return caches.match(request)
+                        .then((response) => response || caches.match('/offline.html'));
+                })
+        );
+        return;
+    }
+
+    // Cache first strategy for static assets (JS, CSS, images, fonts)
     if (isStaticAsset(request.url)) {
         event.respondWith(
             caches.match(request)
                 .then((response) => {
-                    return response || fetch(request)
-                        .then((response) => {
-                            // Cache successful responses
-                            if (response.status === 200) {
+                    if (response) {
+                        // Return cached version immediately, but update in background
+                        fetch(request).then((networkResponse) => {
+                            if (networkResponse.status === 200) {
                                 caches.open(CACHE_VERSION).then((cache) => {
-                                    cache.put(request, response.clone());
+                                    cache.put(request, networkResponse);
+                                });
+                            }
+                        }).catch(() => {});
+                        return response;
+                    }
+                    return fetch(request)
+                        .then((response) => {
+                            if (response.status === 200) {
+                                const responseClone = response.clone();
+                                caches.open(CACHE_VERSION).then((cache) => {
+                                    cache.put(request, responseClone);
                                 });
                             }
                             return response;
@@ -135,6 +146,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
         fetch(request)
             .then((response) => {
+                if (response.status === 200) {
+                    const responseClone = response.clone();
+                    caches.open(CACHE_VERSION).then((cache) => {
+                        cache.put(request, responseClone);
+                    });
+                }
                 return response;
             })
             .catch(() => {
@@ -147,7 +164,7 @@ self.addEventListener('fetch', (event) => {
  * Check if request is for static asset
  */
 function isStaticAsset(url) {
-    return /\.(js|css|icon|woff2?)$/.test(url);
+    return /\.(js|css|png|jpg|jpeg|gif|svg|ico|woff2?|ttf|eot)(\?.*)?$/.test(url);
 }
 
 /**
@@ -163,7 +180,6 @@ self.addEventListener('sync', (event) => {
  * Sync pending sales (stub)
  */
 async function syncPendingSales() {
-    // Implementation for syncing pending transactions
     console.log('Service Worker: Syncing pending sales');
 }
 
